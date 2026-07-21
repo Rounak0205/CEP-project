@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina - Smart Guide Allocation System</title>
+    
+    <!-- Google Fonts & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- App Header & Navigation -->
+    <header class="glass-header">
+        <div class="header-container">
+            <div class="logo-group" onclick="switchTab('create_allocate')">
+                <div class="logo-icon">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="logo-text">LUMINA</span>
+                        <span class="logo-badge">PRO ALLOCATOR</span>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--on-surface-variant); font-weight: 500;">Smart Faculty-Student Matching Engine</div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-tab="create_allocate">
+                    <span class="material-symbols-outlined">group_add</span>
+                    Create & Allocate
+                </button>
+                <button class="nav-btn" data-tab="dashboard">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    Groups Dashboard
+                </button>
+                <button class="nav-btn" data-tab="simulator">
+                    <span class="material-symbols-outlined">tune</span>
+                    Matching Simulator
+                </button>
+                <button class="nav-btn" data-tab="roster">
+                    <span class="material-symbols-outlined">badge</span>
+                    Faculty Roster
+                </button>
+            </nav>
+
+            <div class="header-actions">
+                <button class="btn btn-primary btn-sm" onclick="openAddGuideModal()">
+                    <span class="material-symbols-outlined">person_add</span>
+                    Add Faculty Guide
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="app-content">
+
+        <!-- Hero Banner -->
+        <section class="glass-panel hero-banner">
+            <div class="hero-text">
+                <h1>Smart Guide <span>Allocation System</span></h1>
+                <p>Form project teams up to 5 members, select your project domain, and instantly allocate the optimal faculty guide based on domain skill relevance and load balancing quotas.</p>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="statTotalGroups">0</div>
+                    <div class="stat-label">Active Groups</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="statTotalGuides">0</div>
+                    <div class="stat-label">Faculty Guides</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="statAvgLoad" style="color: var(--secondary);">0</div>
+                    <div class="stat-label">Avg Workload</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: CREATE GROUP & AUTO-ALLOCATE (FULL WIDTH LAYOUT) -->
+        <section id="tab-create_allocate" class="tab-view active">
+            <div class="glass-panel" style="padding: 2.75rem;">
+                <div class="section-header">
+                    <div class="section-title">
+                        <div class="icon-pill">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <div>
+                            <h2>Group & Project Registration</h2>
+                            <p style="font-size: 0.88rem; color: var(--on-surface-variant);">Fill in team credentials, assign member roles (up to 5), and automatically allocate a faculty guide</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="createGroupForm">
+                    <!-- Project Details Section -->
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="groupName">Group / Team Name <span class="req">*</span></label>
+                            <input type="text" id="groupName" class="form-control" placeholder="e.g. CyberVision AI Labs" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="projectTitle">Project Title <span class="req">*</span></label>
+                            <input type="text" id="projectTitle" class="form-control" placeholder="e.g. Automated Detection of Malware using Convolutional Neural Networks" required />
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="groupDomain">Technical Domain <span class="req">*</span></label>
+                            <select id="groupDomain" class="form-control" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="groupDescription">Project Summary / Pitch</label>
+                            <input type="text" id="groupDescription" class="form-control" placeholder="Brief outline of architecture & objectives..." />
+                        </div>
+                    </div>
+
+                    <!-- Full Width Dynamic Members Section -->
+                    <div style="margin-top: 2rem; padding-top: 1.75rem; border-top: 1.5px solid var(--outline-variant);">
+                        <div class="members-header">
+                            <div class="section-title">
+                                <div class="icon-pill">
+                                    <span class="material-symbols-outlined">badge</span>
+                                </div>
+                                <div>
+                                    <h3 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 800;">Group Members Roster (1 to 5 Members)</h3>
+                                    <p style="font-size: 0.84rem; color: var(--on-surface-variant);">Add member credentials including Student IDs and designated technical roles</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span class="member-counter-badge" id="memberCountBadge">1 / 5 Members</span>
+                                <button type="button" id="addMemberBtn" class="btn btn-secondary btn-sm">
+                                    <span class="material-symbols-outlined">add</span>
+                                    Add Member (Up to 5)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="membersContainer" style="margin-top: 1.25rem;">
+                            <!-- Dynamic Member Input Rows rendered here across full width -->
+                        </div>
+                    </div>
+
+                    <!-- Full Width Live Smart Guide Matching Result Banner -->
+                    <div style="margin-top: 2rem; padding-top: 1.75rem; border-top: 1.5px solid var(--outline-variant);">
+                        <div id="liveAllocationPreview">
+                            <!-- Live Preview content rendered full width -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Action Button -->
+                    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1.5px solid var(--outline-variant); text-align: right;">
+                        <button type="submit" class="btn btn-primary btn-full" style="padding: 1.1rem; font-size: 1.05rem;">
+                            <span class="material-symbols-outlined" style="font-size: 1.4rem;">auto_awesome</span>
+                            Create Group & Auto-Allocate Faculty Guide
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 2: GROUPS DASHBOARD -->
+        <section id="tab-dashboard" class="tab-view">
+            <div class="dashboard-controls">
+                <div class="search-input-wrap">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="text" id="searchGroupInput" class="form-control" placeholder="Search by group name, student ID, or project..." oninput="renderDashboard()" />
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <label style="font-size: 0.88rem; font-weight: 600; color: var(--on-surface-variant);">Domain Filter:</label>
+                    <select id="filterDomain" class="form-control" style="width: 280px;" onchange="renderDashboard()">
+                        <!-- Options populated dynamically -->
+                    </select>
+                </div>
+            </div>
+
+            <div id="dashboardGroupsGrid" class="grid-3">
+                <!-- Group cards rendered here -->
+            </div>
+        </section>
+
+        <!-- TAB 3: MATCHING SIMULATOR -->
+        <section id="tab-simulator" class="tab-view">
+            <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+                <div class="section-header">
+                    <div class="section-title">
+                        <div class="icon-pill">
+                            <span class="material-symbols-outlined">tune</span>
+                        </div>
+                        <div>
+                            <h2>Smart Allocation Solver & Test Lab</h2>
+                            <p style="font-size: 0.85rem; color: var(--on-surface-variant);">Simulate matching logic for any domain to test exact vs near skill matches & load balancing weights</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; align-items: center; max-width: 600px;">
+                    <select id="simDomainSelect" class="form-control">
+                        <!-- Options populated dynamically -->
+                    </select>
+                    <button class="btn btn-primary" onclick="runSimulation()">
+                        <span class="material-symbols-outlined">play_arrow</span>
+                        Run Simulation
+                    </button>
+                </div>
+            </div>
+
+            <div id="simResultsContainer">
+                <!-- Simulation Output -->
+            </div>
+        </section>
+
+        <!-- TAB 4: FACULTY ROSTER -->
+        <section id="tab-roster" class="tab-view">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="icon-pill">
+                        <span class="material-symbols-outlined">badge</span>
+                    </div>
+                    <div>
+                        <h2>Faculty Guide Roster & Workload Quotas</h2>
+                        <p style="font-size: 0.85rem; color: var(--on-surface-variant);">View guide domain specializations, skill profiles, and allocation capacity meters</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="openAddGuideModal()">
+                    <span class="material-symbols-outlined">add</span>
+                    Add New Faculty Member
+                </button>
+            </div>
+
+            <div id="rosterGuidesGrid" class="grid-3">
+                <!-- Guide cards rendered here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Lumina Smart Guide Allocation System. Built with Material & Lumina Design System.</p>
+    </footer>
+
+    <!-- MODAL: Reallocate Guide -->
+    <div id="reallocateModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Manual Guide Reallocation</h3>
+                <button class="close-modal-btn" onclick="closeReallocateModal()">&times;</button>
+            </div>
+            <div id="reallocateModalBody">
+                <!-- Content injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Add / Edit Faculty Guide -->
+    <div id="addGuideModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="guideModalTitle">Add New Faculty Guide</h3>
+                <button class="close-modal-btn" onclick="closeAddGuideModal()">&times;</button>
+            </div>
+            <form onsubmit="handleAddGuideSubmission(event)">
+                <div class="form-group">
+                    <label class="form-label" for="guideName">Faculty Full Name <span class="req">*</span></label>
+                    <input type="text" id="guideName" class="form-control" placeholder="e.g. Dr. Jonathan Vance" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="guideTitle">Designation & Department <span class="req">*</span></label>
+                    <input type="text" id="guideTitle" class="form-control" placeholder="e.g. Associate Professor, Computer Science" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="guideEmail">Email Address <span class="req">*</span></label>
+                    <input type="email" id="guideEmail" class="form-control" placeholder="jonathan.vance@university.edu" required />
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="guidePrimaryDomain">Primary Domain <span class="req">*</span></label>
+                        <select id="guidePrimaryDomain" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="guideCapacity">Max Group Quota <span class="req">*</span></label>
+                        <input type="number" id="guideCapacity" class="form-control" value="3" min="1" max="10" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="guideSkills">Skills & Key Topics (Comma Separated)</label>
+                    <input type="text" id="guideSkills" class="form-control" placeholder="e.g. Machine Learning, Deep Learning, Python, NLP" />
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddGuideModal()">Cancel</button>
+                    <button type="submit" id="guideModalSubmitBtn" class="btn btn-primary">Save Faculty Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Edit Group -->
+    <div id="editGroupModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 760px;">
+            <div class="modal-header">
+                <h3>Edit Student Group</h3>
+                <button class="close-modal-btn" onclick="closeEditGroupModal()">&times;</button>
+            </div>
+            <form onsubmit="handleSaveGroup(event)">
+                <div class="form-group">
+                    <label class="form-label" for="editGroupName">Group Name <span class="req">*</span></label>
+                    <input type="text" id="editGroupName" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editProjectTitle">Project Title <span class="req">*</span></label>
+                    <input type="text" id="editProjectTitle" class="form-control" required />
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="editGroupDomain">Technical Domain <span class="req">*</span></label>
+                        <select id="editGroupDomain" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editGroupDescription">Project Pitch / Description</label>
+                        <input type="text" id="editGroupDescription" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="form-group" style="background: var(--surface-container-low); padding: 0.75rem 1rem; border-radius: var(--radius-md);">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer; font-weight: 600;">
+                        <input type="checkbox" id="editAutoReallocateCheck" />
+                        Re-run Smart Allocation Algorithm on save to match updated domain/skills
+                    </label>
+                </div>
+
+                <!-- Edit Members -->
+                <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--outline-variant);">
+                    <div class="members-header">
+                        <h4 style="font-family: var(--font-display); font-size: 1.1rem; font-weight: 700;">Group Members (1 to 5)</h4>
+                        <span class="member-counter-badge" id="editMemberCountBadge">1 / 5 Members</span>
+                    </div>
+
+                    <div id="editMembersContainer">
+                        <!-- Dynamic member rows for editing -->
+                    </div>
+
+                    <button type="button" id="editAddMemberBtn" class="btn btn-secondary btn-sm" onclick="addEditMemberRow()" style="margin-top: 0.5rem;">
+                        <span class="material-symbols-outlined">add</span>
+                        Add Member (Up to 5)
+                    </button>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; border-top: 1px solid var(--outline-variant); padding-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditGroupModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Group Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="seedData.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
