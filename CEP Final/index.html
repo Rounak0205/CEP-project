@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentorFlow | Smart Capstone & Guide Allocation Platform</title>
+    
+    <!-- Google Fonts & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Supabase JS Client SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- Professional Intro Animation Overlay for MentorFlow -->
+    <div id="welcomeSplash" class="welcome-splash-overlay" onclick="dismissSplash()">
+        <div class="splash-pro-container">
+            <div class="splash-pro-badge">
+                <span class="splash-badge-dot"></span>
+                ACADEMIC SESSION 2025–2026
+            </div>
+
+            <div class="splash-pro-logo-wrap">
+                <div class="splash-pro-logo-box">
+                    <span class="material-symbols-outlined">school</span>
+                </div>
+            </div>
+
+            <div class="splash-pro-typography">
+                <div class="splash-pro-welcome">Welcome to</div>
+                <h1 class="splash-pro-title">MentorFlow<span class="splash-pro-period">.</span></h1>
+                <p class="splash-pro-subtitle">Faculty & Capstone Project Guide Allocation Portal</p>
+            </div>
+
+            <div class="splash-pro-status-box">
+                <div class="splash-pro-status-text" id="splashStatusText">Initializing Allocation Engine...</div>
+                <div class="splash-pro-progress-track">
+                    <div class="splash-pro-progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="splash-pro-footer-hint">
+                <span>Click anywhere to skip</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated User Login & Register Gateway Page (Shown when user is unauthenticated) -->
+    <div id="authGatewayPage" class="auth-gateway-page" style="display: none;">
+        <div class="auth-gateway-container">
+            <!-- Left Hero Section -->
+            <div class="auth-gateway-hero">
+                <div class="gateway-hero-badge">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span>MentorFlow Platform 2025–2026</span>
+                </div>
+                <h1 class="gateway-hero-title">Smart Capstone & Project Guide Allocation Portal</h1>
+                <p class="gateway-hero-desc">
+                    Seamlessly manage faculty mentorship, balance student project capacity, and automatically allocate project guides based on specialized technical domain expertise.
+                </p>
+                <div class="gateway-features-list">
+                    <div class="feature-item">
+                        <span class="material-symbols-outlined">psychology</span>
+                        <div>
+                            <strong>Domain Keyword Matching</strong>
+                            <p>Automated skill scoring across AI, Cloud, Cybersecurity, IoT & Web.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="material-symbols-outlined">analytics</span>
+                        <div>
+                            <strong>Automatic System Fetch & Sync</strong>
+                            <p>Instant loading of faculty rosters, student groups, and real-time load stats.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="material-symbols-outlined">verified_user</span>
+                        <div>
+                            <strong>Role-Based Access Control</strong>
+                            <p>Administrator privileges for faculty setup & secure member dashboards.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Card Section (Login / Register Tabs & Forms) -->
+            <div class="auth-gateway-card">
+                <div class="auth-card-header">
+                    <div class="auth-tabs-nav">
+                        <button id="gwTabLogin" class="auth-tab-btn active" onclick="switchGatewayTab('login')">
+                            <span class="material-symbols-outlined">login</span>
+                            Sign In
+                        </button>
+                        <button id="gwTabRegister" class="auth-tab-btn" onclick="switchGatewayTab('register')">
+                            <span class="material-symbols-outlined">person_add</span>
+                            New User Register
+                        </button>
+                    </div>
+                    <h2 id="gwTitle" class="auth-card-title">Welcome Back to MentorFlow</h2>
+                    <p id="gwSubtitle" class="auth-card-subtitle">Sign in to access your guide allocations & project dashboard</p>
+                </div>
+
+                <div class="auth-card-body">
+                    <!-- LOGIN FORM -->
+                    <form id="gwLoginForm" onsubmit="handleLoginSubmit(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="gwLoginEmail">Email Address <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">mail</span>
+                                <input type="email" id="gwLoginEmail" class="form-control input-with-icon" placeholder="e.g. user@university.edu" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                                <label class="form-label" for="gwLoginPassword" style="margin-bottom: 0;">Password <span class="req">*</span></label>
+                                <a href="javascript:void(0)" onclick="openForgotPasswordModal()" style="font-size: 0.8rem; color: var(--brand-600); text-decoration: none; font-weight: 500;">Forgot Password?</a>
+                            </div>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">lock</span>
+                                <input type="password" id="gwLoginPassword" class="form-control input-with-icon" placeholder="Enter your account password" required />
+                                <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('gwLoginPassword', this)">
+                                    <span class="material-symbols-outlined">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;">
+                            <span class="material-symbols-outlined">login</span>
+                            Sign In to System
+                        </button>
+
+                        <div class="auth-footer-prompt" style="margin-top: 1.25rem;">
+                            New to MentorFlow? <a href="javascript:void(0)" onclick="switchGatewayTab('register')">Create a new account</a>
+                        </div>
+                    </form>
+
+                    <!-- REGISTER FORM -->
+                    <form id="gwRegisterForm" onsubmit="handleRegisterSubmit(event)" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label" for="gwRegFullName">Full Name <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">person</span>
+                                <input type="text" id="gwRegFullName" class="form-control input-with-icon" placeholder="e.g. Dr. Alex Morgan" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="gwRegEmail">Email Address <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">mail</span>
+                                <input type="email" id="gwRegEmail" class="form-control input-with-icon" placeholder="e.g. user@university.edu" required />
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="gwRegPassword">Create Password <span class="req">*</span></label>
+                                <div class="input-icon-wrap">
+                                    <span class="material-symbols-outlined input-icon">lock</span>
+                                    <input type="password" id="gwRegPassword" class="form-control input-with-icon" placeholder="Min. 6 chars" oninput="updatePasswordStrengthGateway(this.value)" required />
+                                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('gwRegPassword', this)">
+                                        <span class="material-symbols-outlined">visibility</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="gwRegConfirmPassword">Confirm Password <span class="req">*</span></label>
+                                <div class="input-icon-wrap">
+                                    <span class="material-symbols-outlined input-icon">lock_reset</span>
+                                    <input type="password" id="gwRegConfirmPassword" class="form-control input-with-icon" placeholder="Re-enter password" oninput="checkPasswordMatchGateway()" required />
+                                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('gwRegConfirmPassword', this)">
+                                        <span class="material-symbols-outlined">visibility</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Password Feedback -->
+                        <div class="password-feedback-container">
+                            <div class="password-meter-wrap">
+                                <div class="password-meter-track">
+                                    <div id="gwStrengthBar" class="password-meter-fill strength-weak"></div>
+                                </div>
+                                <span id="gwStrengthText" class="strength-label">Password Strength: Enter password</span>
+                            </div>
+                            <div id="gwMatchFeedback" class="match-feedback-text"></div>
+                        </div>
+
+                        <div class="form-checkbox-row" style="margin-top: 0.85rem;">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="gwAcceptTerms" required />
+                                <span>I accept the <a href="javascript:void(0)" onclick="showToast('Terms & Privacy accepted', 'info')">Terms of Service</a> & System Policy</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;">
+                            <span class="material-symbols-outlined">how_to_reg</span>
+                            Complete Registration & Sign In
+                        </button>
+
+                        <div class="auth-footer-prompt" style="margin-top: 1.25rem;">
+                            Already have an account? <a href="javascript:void(0)" onclick="switchGatewayTab('login')">Sign In here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container Layout -->
+    <div class="app-layout" id="mainAppLayout">
+
+        <!-- Mobile Top Bar Navigation -->
+        <header class="mobile-top-bar">
+            <div class="brand-container" onclick="switchTab('create_allocate')">
+                <div class="brand-logo-wrapper">
+                    <div class="brand-logo">
+                        <span class="material-symbols-outlined">auto_awesome</span>
+                    </div>
+                </div>
+                <div class="brand-title">MentorFlow</div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleSidebarMenu()" title="Toggle Sidebar">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+        </header>
+
+        <!-- Left Sidebar Navigation -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <div class="brand-container" onclick="switchTab('create_allocate')" title="MentorFlow Allocation Portal">
+                    <div class="brand-logo-wrapper">
+                        <div class="brand-logo">
+                            <span class="material-symbols-outlined">auto_awesome</span>
+                        </div>
+                    </div>
+                    <div class="brand-text-block">
+                        <div class="brand-title">
+                            MentorFlow
+                            <span class="brand-badge">2025–26</span>
+                        </div>
+                        <div class="brand-subtitle">Smart Guide Allocation Engine</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vertical Navigation Links -->
+            <div class="sidebar-nav-wrapper">
+                <div class="sidebar-nav-label">NAVIGATION MENU</div>
+                <nav class="sidebar-nav" aria-label="Main Navigation">
+                    <button class="nav-btn active" data-tab="create_allocate">
+                        <span class="nav-btn-icon material-symbols-outlined">group_add</span>
+                        <span>Create & Allocate</span>
+                    </button>
+                    <button class="nav-btn" data-tab="dashboard">
+                        <span class="nav-btn-icon material-symbols-outlined">grid_view</span>
+                        <span>Groups Dashboard</span>
+                    </button>
+                    <button class="nav-btn" data-tab="roster">
+                        <span class="nav-btn-icon material-symbols-outlined">badge</span>
+                        <span>Faculty Roster</span>
+                    </button>
+                    <button class="nav-btn" data-tab="profile" id="navProfileBtn" style="display: none;">
+                        <span class="nav-btn-icon material-symbols-outlined">account_circle</span>
+                        <span>My Profile</span>
+                    </button>
+                </nav>
+
+                <!-- Admin Action Button -->
+                <div class="sidebar-action-wrap">
+                    <button class="btn btn-sidebar-action" id="headerAddGuideBtn" onclick="openAddGuideModal()" style="display: none;">
+                        <span class="material-symbols-outlined">person_add</span>
+                        <span>Add Faculty Member</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer: Theme & Profile -->
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-row">
+                    <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark Neon / Light Mode">
+                        <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+                    </button>
+
+                    <div class="auth-header-wrapper">
+                        <button class="btn btn-outline btn-sm header-login-btn" id="headerAuthBtn" onclick="openAuthModal('login')">
+                            <span class="material-symbols-outlined">login</span>
+                            <span>Sign In</span>
+                        </button>
+
+                        <div class="user-profile-menu" id="userProfileMenu" style="display: none;">
+                            <div class="user-avatar-trigger" id="userAvatarBtn" onclick="navigateToProfile()" title="View My Profile">
+                                <span class="avatar-initials">RJ</span>
+                                <span class="material-symbols-outlined avatar-arrow" style="font-size: 0.95rem;">account_circle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    <!-- Main Container -->
+    <main class="app-content">
+
+        <!-- TAB 1: CREATE GROUP & AUTO-ALLOCATE -->
+        <section id="tab-create_allocate" class="tab-view active">
+            <div class="card-panel group-create-card">
+                <div class="section-title-wrap">
+                    <div class="section-icon">
+                        <span class="material-symbols-outlined">group_add</span>
+                    </div>
+                    <div>
+                        <div class="form-step-badge">STEP 1 OF 3 &bull; REGISTRATION FORM</div>
+                        <h2>Student Group & Capstone Registration</h2>
+                        <p>Register project details, build your student team roster (1 to 5 members), and auto-assign an optimal faculty guide</p>
+                    </div>
+                </div>
+
+                <form id="createGroupForm">
+                    <!-- Section 1: Project Overview -->
+                    <div class="form-section-block">
+                        <h4 class="form-block-heading">
+                            <span class="material-symbols-outlined">description</span>
+                            1. Project & Technical Overview
+                        </h4>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="groupName">Group / Team Name <span class="req">*</span></label>
+                                <div class="input-icon-wrap">
+                                    <span class="material-symbols-outlined input-icon">groups</span>
+                                    <input type="text" id="groupName" class="form-control input-with-icon" placeholder="e.g. Apex Cyber Systems" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="projectTitle">Project Title <span class="req">*</span></label>
+                                <div class="input-icon-wrap">
+                                    <span class="material-symbols-outlined input-icon">title</span>
+                                    <input type="text" id="projectTitle" class="form-control input-with-icon" placeholder="e.g. Zero-Trust Cloud Access Security Broker Architecture" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="groupDomain">Technical Domain <span class="req">*</span></label>
+                                <div class="input-icon-wrap">
+                                    <span class="material-symbols-outlined input-icon">category</span>
+                                    <select id="groupDomain" class="form-control input-with-icon" required>
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="groupDescription">Project Abstract / Overview</label>
+                                <div class="input-icon-wrap">
+                                    <span class="material-symbols-outlined input-icon">notes</span>
+                                    <input type="text" id="groupDescription" class="form-control input-with-icon" placeholder="Brief outline of architecture, dataset, and key objectives..." />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Team Members Roster -->
+                    <div class="form-section-block" style="margin-top: 2rem;">
+                        <div class="members-section-header">
+                            <div>
+                                <h4 class="form-block-heading" style="margin-bottom: 0.15rem;">
+                                    <span class="material-symbols-outlined">badge</span>
+                                    2. Student Team Roster
+                                </h4>
+                                <p style="font-size: 0.82rem; color: var(--slate-500);">Add member credentials with official Student Roll IDs and designated project roles</p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.85rem;">
+                                <span class="member-counter-chip" id="memberCountBadge">1 / 5 Members</span>
+                                <button type="button" id="addMemberBtn" class="btn btn-secondary btn-sm">
+                                    <span class="material-symbols-outlined">add</span>
+                                    Add Member
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="membersContainer">
+                            <!-- Member rows rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Live Smart Match Preview -->
+                    <div class="form-section-block" style="margin-top: 1.75rem;">
+                        <h4 class="form-block-heading" style="margin-bottom: 0.75rem;">
+                            <span class="material-symbols-outlined">auto_awesome</span>
+                            3. Live Faculty Guide Allocation Preview
+                        </h4>
+                        <div id="liveAllocationPreview">
+                            <!-- Rendered live via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Action Submit -->
+                    <div style="margin-top: 2rem; text-align: right;">
+                        <button type="submit" class="btn btn-primary btn-lg-submit">
+                            <span class="material-symbols-outlined">auto_awesome</span>
+                            Register Group & Confirm Allocation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 2: GROUPS DASHBOARD -->
+        <section id="tab-dashboard" class="tab-view">
+            <div class="toolbar-wrap">
+                <div class="search-box-wrap">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="text" id="searchGroupInput" class="form-control" placeholder="Search by team name, project title, or student ID..." oninput="renderDashboard()" />
+                </div>
+
+                <div class="filter-group">
+                    <label class="form-label" style="margin-bottom:0;">Filter Domain:</label>
+                    <select id="filterDomain" class="form-control" style="width: 240px;" onchange="renderDashboard()">
+                        <!-- Dynamic options -->
+                    </select>
+                </div>
+            </div>
+
+            <div id="dashboardGroupsGrid" class="grid-cards-3">
+                <!-- Group cards rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- TAB 3: FACULTY ROSTER -->
+        <section id="tab-roster" class="tab-view">
+            <div class="toolbar-wrap">
+                <div class="section-title-wrap" style="margin-bottom: 0;">
+                    <div class="section-icon">
+                        <span class="material-symbols-outlined">badge</span>
+                    </div>
+                    <div>
+                        <h2>Faculty Roster & Workload Quotas</h2>
+                        <p>Overview of faculty guide specializations, department affiliations, and current allocation capacities</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="rosterAddGuideBtn" onclick="openAddGuideModal()" style="display: none;">
+                    <span class="material-symbols-outlined">add</span>
+                    Add Faculty Member
+                </button>
+            </div>
+
+            <div id="rosterGuidesGrid" class="grid-cards-3" style="margin-top: 1.5rem;">
+                <!-- Faculty cards rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- TAB 4: MY PROFILE PAGE -->
+        <section id="tab-profile" class="tab-view profile-page-view">
+            <div class="profile-page-container">
+
+                <!-- Profile Hero Banner -->
+                <div class="profile-hero-banner">
+                    <div class="profile-hero-bg-pattern"></div>
+                    <div class="profile-hero-content">
+                        <div class="profile-avatar-wrap">
+                            <div id="profilePageAvatar" class="profile-page-avatar">
+                                U
+                            </div>
+                            <div class="profile-avatar-edit-btn" onclick="document.getElementById('profilePagePhotoInput').click()" title="Change Profile Photo">
+                                <span class="material-symbols-outlined">photo_camera</span>
+                            </div>
+                            <input type="file" id="profilePagePhotoInput" accept="image/*" style="display: none;" onchange="handleProfilePhotoUpload(event)" />
+                        </div>
+                        <div class="profile-hero-info">
+                            <div class="profile-hero-name" id="profilePageName">User Name</div>
+                            <div class="profile-hero-email" id="profilePageEmail">user@example.com</div>
+                            <div class="profile-hero-badges">
+                                <span id="profilePageRoleBadge" class="profile-role-badge profile-page-role-badge">Member</span>
+                                <span id="profilePageAuthBadge" class="profile-page-auth-badge">
+                                    <span class="status-dot dot-online"></span> Active Session
+                                </span>
+                            </div>
+                        </div>
+                        <div class="profile-hero-actions">
+                            <button class="btn btn-secondary" onclick="document.getElementById('profilePagePhotoInput').click()">
+                                <span class="material-symbols-outlined">photo_camera</span>
+                                <span>Change Photo</span>
+                            </button>
+                            <button class="btn btn-danger-outline" onclick="logoutUser()">
+                                <span class="material-symbols-outlined">logout</span>
+                                <span>Sign Out</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Stats Row -->
+                <div class="profile-stats-row">
+                    <div class="profile-stat-card">
+                        <div class="profile-stat-icon" style="background: rgba(99,102,241,0.1); color: #4f46e5;">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <div class="profile-stat-info">
+                            <div class="profile-stat-value" id="profileStatGroups">0</div>
+                            <div class="profile-stat-label">Groups Created</div>
+                        </div>
+                    </div>
+                    <div class="profile-stat-card">
+                        <div class="profile-stat-icon" style="background: rgba(16,185,129,0.1); color: #059669;">
+                            <span class="material-symbols-outlined">verified_user</span>
+                        </div>
+                        <div class="profile-stat-info">
+                            <div class="profile-stat-value" id="profileStatRole">Member</div>
+                            <div class="profile-stat-label">Account Role</div>
+                        </div>
+                    </div>
+                    <div class="profile-stat-card">
+                        <div class="profile-stat-icon" style="background: rgba(245,158,11,0.1); color: #d97706;">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <div class="profile-stat-info">
+                            <div class="profile-stat-value" id="profileStatProvider">Supabase</div>
+                            <div class="profile-stat-label">Auth Provider</div>
+                        </div>
+                    </div>
+                    <div class="profile-stat-card">
+                        <div class="profile-stat-icon" style="background: rgba(14,165,233,0.1); color: #0284c7;">
+                            <span class="material-symbols-outlined">calendar_today</span>
+                        </div>
+                        <div class="profile-stat-info">
+                            <div class="profile-stat-value" id="profileStatJoined">2025</div>
+                            <div class="profile-stat-label">Member Since</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Details Cards -->
+                <div class="profile-details-grid">
+
+                    <!-- Account Information Card -->
+                    <div class="profile-detail-card">
+                        <div class="profile-detail-card-header">
+                            <span class="material-symbols-outlined">person</span>
+                            <h3>Account Information</h3>
+                        </div>
+                        <div class="profile-detail-fields">
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">Full Name</div>
+                                <div class="profile-field-value" id="profileFieldName">—</div>
+                            </div>
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">Email Address</div>
+                                <div class="profile-field-value" id="profileFieldEmail">—</div>
+                            </div>
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">Account Role</div>
+                                <div class="profile-field-value" id="profileFieldRole">—</div>
+                            </div>
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">User ID</div>
+                                <div class="profile-field-value profile-field-mono" id="profileFieldId">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Session & Security Card -->
+                    <div class="profile-detail-card">
+                        <div class="profile-detail-card-header">
+                            <span class="material-symbols-outlined">security</span>
+                            <h3>Session & Security</h3>
+                        </div>
+                        <div class="profile-detail-fields">
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">Authentication</div>
+                                <div class="profile-field-value">
+                                    <span style="display: flex; align-items: center; gap: 0.4rem; color: #059669; font-weight: 700;">
+                                        <span class="status-dot dot-online"></span>
+                                        <span id="profileFieldAuth">Supabase Auth</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">Session Status</div>
+                                <div class="profile-field-value">
+                                    <span style="color: #4f46e5; font-weight: 700;">Active & Authenticated</span>
+                                </div>
+                            </div>
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">Admin Privileges</div>
+                                <div class="profile-field-value" id="profileFieldAdmin">—</div>
+                            </div>
+                            <div class="profile-field-row">
+                                <div class="profile-field-label">Platform Access</div>
+                                <div class="profile-field-value" style="color: #059669; font-weight: 600;">Full Portal Access</div>
+                            </div>
+                        </div>
+
+                        <!-- Password Change Section -->
+                        <div class="profile-change-password-section" id="profileChangePasswordSection">
+                            <div class="profile-detail-card-header" style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                                <span class="material-symbols-outlined">lock_reset</span>
+                                <h3>Change Password</h3>
+                            </div>
+                            <form id="profileChangePasswordForm" onsubmit="handleProfilePasswordChange(event)">
+                                <div class="form-group" style="margin-bottom: 0.75rem;">
+                                    <label class="form-label" style="font-size: 0.8rem;">New Password</label>
+                                    <div class="input-icon-wrap">
+                                        <span class="material-symbols-outlined input-icon">lock</span>
+                                        <input type="password" id="profileNewPassword" class="form-control input-with-icon" placeholder="Min. 6 characters" />
+                                        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('profileNewPassword', this)">
+                                            <span class="material-symbols-outlined">visibility</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 1rem;">
+                                    <label class="form-label" style="font-size: 0.8rem;">Confirm New Password</label>
+                                    <div class="input-icon-wrap">
+                                        <span class="material-symbols-outlined input-icon">lock_reset</span>
+                                        <input type="password" id="profileConfirmPassword" class="form-control input-with-icon" placeholder="Re-enter new password" />
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <span class="material-symbols-outlined">save</span>
+                                    Update Password
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="profile-danger-zone">
+                    <div class="profile-detail-card-header" style="margin-bottom: 1rem;">
+                        <span class="material-symbols-outlined" style="color: #e11d48;">warning</span>
+                        <h3 style="color: #e11d48;">Account Actions</h3>
+                    </div>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-danger-outline" onclick="logoutUser()">
+                            <span class="material-symbols-outlined">logout</span>
+                            Sign Out of Portal
+                        </button>
+                        <button class="btn btn-secondary" onclick="switchTab('create_allocate')">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                            Back to Dashboard
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+    </div>
+
+    <!-- MODAL: Reallocate Guide -->
+    <div id="reallocateModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Reallocate Faculty Guide</h3>
+                <button class="close-modal-btn" onclick="closeReallocateModal()">&times;</button>
+            </div>
+            <div id="reallocateModalBody" class="modal-body">
+                <!-- Injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Add / Edit Faculty Guide -->
+    <div id="addGuideModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="guideModalTitle">Add New Faculty Guide</h3>
+                <button class="close-modal-btn" onclick="closeAddGuideModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleAddGuideSubmission(event)">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="form-label" for="guideName">Faculty Full Name <span class="req">*</span></label>
+                        <input type="text" id="guideName" class="form-control" placeholder="e.g. Dr. Jonathan Vance" required />
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="form-label" for="guideTitle">Designation & Academic Rank <span class="req">*</span></label>
+                        <input type="text" id="guideTitle" class="form-control" placeholder="e.g. Associate Professor, Dept. of Computer Science" required />
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="form-label" for="guideEmail">Email Address <span class="req">*</span></label>
+                        <input type="email" id="guideEmail" class="form-control" placeholder="j.vance@university.edu" required />
+                    </div>
+                    <div class="form-grid-2" style="margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="guidePrimaryDomain">Primary Specialization <span class="req">*</span></label>
+                            <select id="guidePrimaryDomain" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="guideCapacity">Max Allocation Quota <span class="req">*</span></label>
+                            <input type="number" id="guideCapacity" class="form-control" value="3" min="1" max="10" required />
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label" for="guideSkills">Key Topics & Skills (Comma Separated)</label>
+                        <input type="text" id="guideSkills" class="form-control" placeholder="e.g. Machine Learning, Computer Vision, PyTorch" />
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddGuideModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Faculty Guide</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Group Roster Details Drawer -->
+    <div id="groupDetailModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Group & Roster Details</h3>
+                <button class="close-modal-btn" onclick="closeGroupDetailModal()">&times;</button>
+            </div>
+            <div id="groupDetailModalBody" class="modal-body">
+                <!-- Injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: User Authentication (Login & Registration) -->
+    <div id="authModal" class="modal-backdrop">
+        <div class="modal-card auth-modal-card">
+            <div class="modal-header auth-modal-header">
+                <div class="auth-brand-logo">
+                    <span class="material-symbols-outlined">lock</span>
+                </div>
+                <div style="flex: 1;">
+                    <h3 id="authModalTitle" style="font-size: 1.25rem;">Account Access Portal</h3>
+                    <p style="font-size: 0.82rem; color: var(--slate-500);">Sign in to your account or register a new user credential</p>
+                </div>
+                <button class="close-modal-btn" onclick="closeAuthModal()">&times;</button>
+            </div>
+
+            <!-- Auth Mode Switcher Tabs -->
+            <div class="auth-tabs">
+                <button id="authTabLogin" class="auth-tab-btn active" onclick="switchAuthTab('login')">
+                    <span class="material-symbols-outlined">login</span> Sign In
+                </button>
+                <button id="authTabRegister" class="auth-tab-btn" onclick="switchAuthTab('register')">
+                    <span class="material-symbols-outlined">person_add</span> Register Account
+                </button>
+            </div>
+
+            <div class="modal-body auth-modal-body">
+
+                <!-- Supabase Live Connection Status Banner & Config Toggle (Hidden for Production) -->
+                <div class="supabase-status-bar" style="display: none;">
+                    <div class="supabase-status-info">
+                        <span id="supabaseStatusDot" class="status-dot dot-offline"></span>
+                        <span id="supabaseStatusText" class="supabase-status-title">Supabase Auth: Offline (Using Local Storage)</span>
+                    </div>
+                    <button type="button" class="btn-text-link" onclick="toggleSupabaseConfig()">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">settings</span> Config API
+                    </button>
+                </div>
+
+                <!-- Collapsible Supabase Credentials Form -->
+                <div id="supabaseConfigDrawer" class="supabase-config-drawer" style="display: none;">
+                    <div class="supabase-config-box">
+                        <div class="supabase-config-header">
+                            <span class="material-symbols-outlined" style="color: #3ecf8e;">bolt</span>
+                            <strong>Supabase Project Credentials</strong>
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--slate-500); margin-bottom: 0.75rem;">
+                            Paste your Supabase URL & Anon Key from your Supabase Dashboard to enable live database authentication.
+                        </p>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <label class="form-label" style="font-size: 0.75rem;">Supabase URL</label>
+                            <input type="text" id="supabaseUrlInput" class="form-control" placeholder="https://your-project.supabase.co" />
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.75rem;">
+                            <label class="form-label" style="font-size: 0.75rem;">Supabase Anon Key</label>
+                            <input type="password" id="supabaseKeyInput" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsIn..." />
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSupabaseConfig()">Clear Credentials</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="saveSupabaseConfig()">Save & Connect</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Admin Sign-In Bar -->
+                <div class="demo-accounts-bar">
+                    <span class="demo-accounts-title">Quick Admin Sign-In:</span>
+                    <div class="demo-chips">
+                        <button type="button" class="demo-chip" onclick="fillDemoAccount('shivpureniraj@gmail.com', 'password123')">
+                            <span class="material-symbols-outlined">admin_panel_settings</span> shivpureniraj
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillDemoAccount('openeye3572@gmail.com', 'password123')">
+                            <span class="material-symbols-outlined">admin_panel_settings</span> openeye3572
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillDemoAccount('ronnyjiwani704@gmail.com', 'password123')">
+                            <span class="material-symbols-outlined">admin_panel_settings</span> ronnyjiwani
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FORM 1: LOGIN -->
+                <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="loginEmail">Email Address <span class="req">*</span></label>
+                        <div class="input-icon-wrap">
+                            <span class="material-symbols-outlined input-icon">mail</span>
+                            <input type="email" id="loginEmail" class="form-control input-with-icon" placeholder="e.g. user@university.edu" required />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <label class="form-label" for="loginPassword">Password <span class="req">*</span></label>
+                            <a href="javascript:void(0)" onclick="openForgotPasswordModal()" class="auth-forgot-link">Forgot Password?</a>
+                        </div>
+                        <div class="input-icon-wrap">
+                            <span class="material-symbols-outlined input-icon">lock</span>
+                            <input type="password" id="loginPassword" class="form-control input-with-icon" placeholder="••••••••••••" required />
+                            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('loginPassword', this)">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-checkbox-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe" checked />
+                            <span>Remember me on this browser</span>
+                        </label>
+                    </div>
+
+                    <div class="auth-action-buttons">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <span class="material-symbols-outlined">login</span>
+                            Sign In to Portal
+                        </button>
+                    </div>
+
+                    <div class="auth-footer-prompt">
+                        Don't have an account yet? <a href="javascript:void(0)" onclick="switchAuthTab('register')">Register Now</a>
+                    </div>
+                </form>
+
+                <!-- FORM 2: REGISTER -->
+                <form id="registerForm" onsubmit="handleRegisterSubmit(event)" style="display: none;">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="regFullName">Full Name <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">person</span>
+                                <input type="text" id="regFullName" class="form-control input-with-icon" placeholder="e.g. Jane Smith" required />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="regEmail">Email Address <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">mail</span>
+                                <input type="email" id="regEmail" class="form-control input-with-icon" placeholder="e.g. user@example.com" required />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="regPassword">Create Password <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">lock</span>
+                                <input type="password" id="regPassword" class="form-control input-with-icon" placeholder="Min. 6 chars" oninput="updatePasswordStrength(this.value)" required />
+                                <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('regPassword', this)">
+                                    <span class="material-symbols-outlined">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="regConfirmPassword">Confirm Password <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <span class="material-symbols-outlined input-icon">lock_reset</span>
+                                <input type="password" id="regConfirmPassword" class="form-control input-with-icon" placeholder="Re-enter password" oninput="checkPasswordMatch()" required />
+                                <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('regConfirmPassword', this)">
+                                    <span class="material-symbols-outlined">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Strength & Match Feedback -->
+                    <div class="password-feedback-container">
+                        <div class="password-meter-wrap">
+                            <div class="password-meter-track">
+                                <div id="strengthBar" class="password-meter-fill strength-weak"></div>
+                            </div>
+                            <span id="strengthText" class="strength-label">Password Strength: Enter password</span>
+                        </div>
+                        <div id="matchFeedback" class="match-feedback-text"></div>
+                    </div>
+
+                    <div class="form-checkbox-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="acceptTerms" required />
+                            <span>I accept the <a href="javascript:void(0)" onclick="showToast('Terms & Privacy rules accepted', 'info')">Terms of Service</a> & Department Privacy Policy</span>
+                        </label>
+                    </div>
+
+                    <div class="auth-action-buttons">
+                        <button type="submit" id="regSubmitBtn" class="btn btn-primary btn-block">
+                            <span class="material-symbols-outlined">how_to_reg</span>
+                            Complete Registration
+                        </button>
+                    </div>
+
+                    <div class="auth-footer-prompt">
+                        Already registered? <a href="javascript:void(0)" onclick="switchAuthTab('login')">Sign In here</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Forgot Password -->
+    <div id="forgotPasswordModal" class="modal-backdrop">
+        <div class="modal-card" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3>Reset Portal Password</h3>
+                <button class="close-modal-btn" onclick="closeForgotPasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.9rem; color: var(--slate-600); margin-bottom: 1.25rem;">
+                    Enter your registered email address below. We will send a secure password reset link to your email.
+                </p>
+                <form id="forgotPasswordForm" onsubmit="handleForgotPasswordSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="resetEmail">Registered Email Address</label>
+                        <input type="email" id="resetEmail" class="form-control" placeholder="e.g. user@university.edu" required />
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+                        <button type="button" class="btn btn-secondary" onclick="closeForgotPasswordModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Send Reset Link</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Account Profile Details -->
+    <div id="accountProfileModal" class="modal-backdrop">
+        <div class="modal-card" style="max-width: 440px; padding: 0; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(79, 70, 229, 0.12) 100%);">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div style="width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--brand-600); color: #ffffff; display: flex; align-items: center; justify-content: center;">
+                        <span class="material-symbols-outlined">manage_accounts</span>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.15rem;">Account Profile</h3>
+                        <p style="font-size: 0.78rem; color: var(--slate-500);">Your active user credentials & identity</p>
+                    </div>
+                </div>
+                <button class="close-modal-btn" onclick="closeAccountProfileModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border);">
+                    <div id="profileModalAvatar" class="user-avatar" style="width: 76px; height: 76px; font-size: 1.6rem; margin-bottom: 0.65rem; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25); position: relative; border: 2px solid var(--surface);">
+                        U
+                    </div>
+
+                    <!-- Hidden File Input for Profile Photo -->
+                    <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;" onchange="handleProfilePhotoUpload(event)" />
+
+                    <!-- Photo Upload Action Controls -->
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.85rem;">
+                        <button type="button" id="uploadPhotoBtn" class="btn btn-secondary btn-sm" onclick="document.getElementById('profilePhotoInput').click()">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">photo_camera</span> Upload Photo
+                        </button>
+                        <button type="button" id="removePhotoBtn" class="btn btn-danger-outline btn-sm" onclick="removeProfilePhoto()" style="display: none;">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">delete</span> Remove
+                        </button>
+                    </div>
+
+                    <h3 id="profileModalName" style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">User Name</h3>
+                    <div id="profileModalEmail" style="font-size: 0.9rem; color: var(--slate-500); font-weight: 500; margin-bottom: 0.65rem;">user@example.com</div>
+                    <span id="profileModalRoleBadge" class="profile-role-badge" style="font-size: 0.78rem; padding: 0.35rem 0.85rem;">Member</span>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 0.6rem 0.85rem; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                        <span style="color: var(--slate-500); font-weight: 500;">Authentication Provider</span>
+                        <span style="font-weight: 700; color: var(--emerald-600); display: flex; align-items: center; gap: 0.35rem;">
+                            <span class="status-dot dot-online"></span> Supabase Auth
+                        </span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 0.6rem 0.85rem; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border);">
+                        <span style="color: var(--slate-500); font-weight: 500;">Account Status</span>
+                        <span style="font-weight: 700; color: var(--brand-600);">Active Session</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAccountProfileModal()">Close</button>
+                    <button type="button" class="btn btn-danger-outline" onclick="logoutUser(); closeAccountProfileModal();">
+                        <span class="material-symbols-outlined">logout</span> Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Application JavaScript -->
+    <script src="seedData.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
